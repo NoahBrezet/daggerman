@@ -52,3 +52,6 @@ a,thorn armor,4
 a,master thorn armor,5
 e,devil shield,3,5,damage +3 and defense +5
 e,magic staff,2,0,boost normal and magic missile attacks by 2
+e,key,0,0,opens secrets
+w,dagger of mimic teeth,25
+a,mimic thorn armor,6

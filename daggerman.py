@@ -26,6 +26,7 @@ shop = []
 powerup = "0"
 Pclass = "None"  # Possible classes: adventurer, roque, wizard, warrior, necromancer, pyromancer
 points = 1000
+dagger_list = ["dagger", "swift dagger", "dash dagger", "fire dagger", "hell's dagger", "glass dagger", "dagger of mimic teeth", "dagger tongue"]
 
 total_damage_taken = 0  
 total_chests_opened = 0
@@ -33,6 +34,7 @@ total_damage_done = 0
 
 wormHP = 50 + 10*map.runscompleted
 devil_turn = 0
+mimic_summoned = False
 
 magic_missile_attack = False
 magic_missile_extra_damage = False
@@ -108,11 +110,29 @@ def equip():
             return choice
 
 def monster_defeat(monsterID):
-    global hp, max_hp, weapon, weapon_damage, exp, points
+    global hp, max_hp, weapon, weapon_damage, exp, points, Pclass
     print(f"You defeated the {map.id[map.MplaceID[monsterID]]}!")
     exp_gain = map.Mexp[monsterID]
     points += 20
     print(f"You gain {exp_gain} EXP!")
+    if map.id[map.MplaceID[monsterID]] == "M":
+        if weapon == "dagger of mimic teeth" and map.runscompleted > 0:
+            print("You have done it with the dagger of mimic teeth.")
+            print("You have found the secret end of a run. You can now get the special mimic class")
+            print("As a mimic you can switch between your extra slot and your mimic slot by pressing f.")
+            print("You only get passive bonuses from your mimic slot")
+            print("You would also get a dagger tongue and loose the ability to use or have another weapon.")
+            print("However you can still use the dagger transmutation spell on the dagger tongue.")
+            print("If you accept, press 'y'. If you don't, press 'n'.")
+            choice = ""
+            while choice not in ["y","n"]:
+                choice = get_single_key()
+            if choice == "y":
+                Pclass = "mimic"
+            run_completed()
+            show_board()
+        else:
+            get_item(56)
     if map.lvl == 5 and map.id[map.MplaceID[monsterID]] == "Ŧ":
         map.lvl = 6
         exp = 0
@@ -143,6 +163,9 @@ def monster_defeat(monsterID):
         max_hp += 5
         hp = max_hp
         print(f"Your max HP increased to {max_hp}!")
+        if Pclass == "mimic":
+            weapon_damage = map.lvl*3
+            print(f"Your damage increased to: d{weapon_damage}")
 
 def get_item(row):
     global weapon, weapon_damage, armor, armor_defense, extra_slot, extra_damage, extra_defense, magic_missile_attack, magic_missile_extra_damage
@@ -154,7 +177,10 @@ def get_item(row):
         if item_type == "w":
             weapon_name = parts[1]
             weapon_dmg = int(parts[2])
-            if weapon_name == "swift dagger":
+            if Pclass == "mimic":
+                print(f"You found a {weapon_name}! You can't equip it, because you are a mimic.")
+                return
+            elif weapon_name == "swift dagger":
                 print(f"You found a {weapon_name}! (Damage 1d{weapon_dmg}, use q for swift attack)")
             elif weapon_name == "dash dagger":
                 print(f"You found a {weapon_name}! (Damage 1d{weapon_dmg}, use q for dash attack)")
@@ -211,7 +237,7 @@ def attack(dx, dy):
     target_x = map.x[k] + dx
     target_y = map.y[k] + dy
     if Pclass == "roque":
-        if weapon.endswith("dagger"):
+        if weapon in dagger_list:
             class_attack = 2
         else:
             class_attack = 0
@@ -357,8 +383,20 @@ def attack(dx, dy):
                             get_item(34)
                         else:
                             get_item(35)
-                    elif treasure_roll <= 50:
+                    elif treasure_roll <= 48:
                         get_item(22)
+                    elif treasure_roll <= 50:
+                        if mimic_summoned == False:
+                            map.Mhp.append(35+7*map.runscompleted)
+                            map.Mdamage.append(25)
+                            map.Mdefense.append(10)
+                            map.Mexp.append(80)
+                            map.Mid.append("M")
+                            map.MplaceID.append(n)
+                            map.id[n] = "M"
+                            mimic_summoned == True
+                        else:
+                            get_item(55)
                 elif map.lvl >= 9:
                     if treasure_roll <= 6:
                         if Pclass == "warrior":
@@ -545,6 +583,17 @@ def run_completed():
     with open("scoreboard.txt", "w", encoding="utf-8") as f:
         f.writelines(lines)
 
+def player_hurt(damage):
+    global total_damage_taken, points, hp
+    total_damage_taken += damage
+    points -= damage
+    hp -= damage
+    print (f"Your HP is now {hp}/{max_hp}.")
+    if hp <= 0:
+        print("GAME OVER")
+        show_board()
+        exit()
+
 gen.start()
 
 IsSaved = False
@@ -598,8 +647,8 @@ if map.runscompleted == 0:
 
 if map.runscompleted == 1:
     print()
-    print("As an adventurer you can switch between your extra slots and  your adventurer slot by pressing f.")
-    print("You can't do special actions from your adventurer slot.")
+    print("As an adventurer you can switch between your extra slot and your adventurer slot by pressing f.")
+    print("You only get passive bonuses from your adventurer slot.")
     print()
     print("As a roque you do +2 damage with daggers.")
     print("You can dash with f to move twice in one turn.")
@@ -671,6 +720,11 @@ if map.runscompleted >= 7:
 if Pclass == "pyromancer" or Pclass == "warrior":
     class_attack = 1
 
+if Pclass == "mimic":
+    weapon = "dagger tongue"
+    weapon_damage = 3
+    mimic_summoned = True
+
 heal = 0
 while True:
     action_taken = False
@@ -684,10 +738,14 @@ while True:
         print(f"Weapon: {weapon} (Damage: 1d{weapon_damage})")
         print(f"Armor: {armor} (Defense: {armor_defense})")
         print(f"Extra Slot: {extra_slot}")
+        if Pclass == "mimic":
+            print(f"Mimic Slot: {adventurer_extra_slot}")
+            print("As a mimic you can switch between your extra slots and your mimic slot by pressing f.")
+            print("You only get passive bonuses from your mimic slot.")
         if Pclass == "adventurer":
             print(f"Adventurer Slot: {adventurer_extra_slot}")
-            print("As an adventurer you can switch between your extra slots and  your adventurer slot by pressing f.")
-            print("You can't get bonusses or do special actions from your adventurer slot.")
+            print("As an adventurer you can switch between your extra slots and your adventurer slot by pressing f.")
+            print("You only get passive bonuses from your adventurer slot.")
         elif Pclass == "roque":
                 print("As a roque you do +2 damage with daggers.")
                 print("You can dash with f to move twice in one turn.")
@@ -793,6 +851,8 @@ while True:
                                 print("level 7 monsters:")
                                 print(f"E - purple worm egg (HP: {15+3*map.runscompleted}, Damage: 1d8, Defense: 8) can't move") #exp 20
                                 print(f"W - giant acid worm (HP: {30+5*map.runscompleted}, Damage: 1d24, Defense: 6)") #exp 40
+                                if mimic_summoned == True:
+                                    print(f"M - the great mimic (HP: {35+7*map.runscompleted}, Damage: 1d25, Defense: 10)") #exp 60
                                 if Pclass == "necromancer":
                                     print(f"Z - zombie slush (HP: 1, Damage: 1d8, Defense: 0)") #exp 50
                                 if map.lvl >= 8:
@@ -922,7 +982,7 @@ while True:
             if weapon == "swift dagger":
                 print("You now have a dash dagger!")
                 weapon = "dash dagger"
-            elif weapon.endswith("dagger"):
+            elif weapon in dagger_list:
                 print("You now have a swift dagger!")
                 weapon = "swift dagger"
         elif extra_slot == "magic missile magic scroll":
@@ -1017,7 +1077,7 @@ while True:
                 move(0, -1)
             elif move_input2 == "s":
                 move(0, 1)
-        elif Pclass == "adventurer":
+        elif Pclass == "adventurer" or Pclass == "mimic":
             save = extra_slot
             extra_slot = adventurer_extra_slot
             adventurer_extra_slot = save
@@ -1085,21 +1145,14 @@ while True:
                     devil_turn = 0
                     if abs(map.x[map.MplaceID[m]]-map.x[k]) + abs(map.y[map.MplaceID[m]]-map.y[k]) <= 3:
                         print("The devil attacks you with his fire breath and you take 5 dm!")
-                        total_damage_taken += 5
-                        hp -= 5
-                        points -= 5
-                        print (f"Your HP is now {hp}/{max_hp}.")
-                if hp <= 0:
-                    print("GAME OVER")
-                    show_board()
-                    exit()
+                        player_hurt(5)
             if abs(map.x[map.MplaceID[m]]-map.x[k]) + abs(map.y[map.MplaceID[m]]-map.y[k]) <= 1:
                 print(f"The {map.Mid[m]} attacks you!")
                 if Pclass == "warrior":
                     if roll(4) == 1:
                         print("You dodged the attack!")
                         continue
-                if armor == "thorn armor" or armor == "master thorn armor":
+                if armor == "thorn armor" or armor == "master thorn armor" or armor == "mimic thorn armor":
                     map.Mhp[m] -= 3
                     if map.Mhp[m] <= 0:
                         print(f"The {map.Mid[m]} hurt itself on your thorn armor and died!")
@@ -1111,15 +1164,8 @@ while True:
                 if monster_attack <= 0:
                     print("The monster's attack did no damage!")
                     continue
-                total_damage_taken += monster_attack
-                points -= monster_attack
                 print(f"The {map.Mid[m]} deals {monster_attack} damage!")
-                hp -= monster_attack
-                print (f"Your HP is now {hp}/{max_hp}.")
-                if hp <= 0:
-                    print("GAME OVER")
-                    show_board()
-                    exit()
+                player_hurt(monster_attack)
             elif map.Mid[m] in ["S", "E", "P"]:
                 continue
             else:
@@ -1139,9 +1185,18 @@ while True:
                         move_object(0, -1)
                     elif roll_dir == 4:
                         move_object(0, 1)
+            if map.id[m] == "M":
+                if abs(map.x[map.MplaceID[m]]-map.x[k]) + abs(map.y[map.MplaceID[m]]-map.y[k]) <= 2:
+                    print(f"The mimic shot his teeth at you!")
+                    if Pclass == "warrior":
+                                        if roll(4) == 1:
+                                            print("You dodged the attack!")
+                    else: 
+                        monster_attack = roll(6)
+                        print(f"The mimic deals {monster_attack} damage!")
+                        player_hurt(monster_attack)
         if armor == "healer armor":
-            if hp < max_hp:
-                hp += 1
+            hp += 1
         if map.lvl >= 4 or heal == 1:
             hp += 1
         else:
