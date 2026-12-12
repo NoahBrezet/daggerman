@@ -55,3 +55,5 @@ e,magic staff,2,0,boost normal and magic missile attacks by 2
 e,key,0,0,opens secrets
 w,dagger of mimic teeth,25
 a,mimic thorn armor,6
+e,god's eye of protection,0,7,defense +7
+e,flaming aura,0,0,use c to kill stationary enemy

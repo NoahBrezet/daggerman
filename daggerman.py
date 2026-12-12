@@ -87,7 +87,7 @@ def move(dx, dy):
         map.id[k] = "□"
         map.id[target_idx] = "x"
         k = map.id.index("x")
-        if map.genID[k] != 0:
+        if map.genID[k] in range(1,5):
             gen.gen(map.genID[k])
         action_taken = True
 
@@ -209,7 +209,7 @@ def get_item(row):
             effect = parts[4]
             print(f"You found a {extra_name}! ({effect})")
             if Pclass == "wizard" and magic_missile_extra_damage == True:
-                print(f"current extra slot: {save}")
+                print(f"Current extra slot: {save}")
             else:
                 print(f"Current extra slot: {extra_slot}")
             if equip() == "y":
@@ -449,56 +449,76 @@ def attack(dx, dy):
                 action_taken = True
                 print("You enter the shop!")
                 print("What do you want to buy?")
-                if "1" in shop:
-                    print("1 - 25 exp - power ring (Damage, defense +1)")
-                if "2" in shop:
-                    print("2 - 50 exp - plate armor (Defense +3)")
-                if "3" in shop:
-                    print("3 - 150 exp - warriorssword (Damage 1d24)")
-                if "4" in shop:
-                    print("4 - 300 exp - shaking dash magic scroll (Allows you to move two times and weak monsters around you die)")
+                print("0 - 15 exp - key (use it by pressing x at certain places and you may find a secret)")
+                if "1" in shop: print("1 - 25 exp - power ring (Damage, defense +1)")
+                if "2" in shop: print("2 - 50 exp - plate armor (Defense +3)")
+                if "3" in shop: print("3 - 150 exp - warriorssword (Damage 1d24)")
+                if "4" in shop: print("4 - 300 exp - shaking dash magic scroll (Allows you to move two times and weak monsters around you die)")
                 print(f"5 - {(map.lvl**2)*5} exp - health potion (Restores hp to max when used)")
-                print("6 - nothing")
-                choice = input()
-                while choice not in ["1", "2", "3", "4", "5"] or choice not in shop:
-                    if choice == "6":
+                if "7" in shop: print(f"7 - {(map.lvl**2)*5} exp - flaming aura (use c to kill stationary enemy)")
+                if "8" in shop: print("8 - 350 exp - god's eye of protection (Defense +7)")
+                print("9 - nothing")
+                choice = get_single_key()
+                while choice not in [*shop, "0", "5"]:
+                    if choice == "9":
                         print("You leave the shop.")
                         return
                     print("Invalid choice. Please choose again.")
-                    choice = input()
-                if choice == "1" and "1" in shop:
+                    choice = get_single_key()
+                if choice == "0":
+                    if exp >= 15:
+                        exp -= 15
+                        print("You bought the key!")
+                        get_item(54)
+                    else:
+                        print("You don't have enough EXP!")
+                if choice == "1":
                     if exp >= 25:
                         exp -= 25
                         print("You bought the power ring!")
                         get_item(9)
                     else:
                         print("You don't have enough EXP!")
-                elif choice == "2" and "2" in shop:
+                elif choice == "2":
                     if exp >= 50:
                         exp -= 50
                         print("You bought the plate armor!")
                         get_item(18)
                     else:
                         print("You don't have enough EXP!")
-                elif choice == "3" and "3" in shop:
+                elif choice == "3":
                     if exp >= 150:
                         exp -= 150
                         print("You bought the warriorssword!")
                         get_item(24)
                     else:
                         print("You don't have enough EXP!")
-                elif choice == "4" and "4" in shop:
+                elif choice == "4":
                     if exp >= 300:
                         exp -= 300
                         print("You bought the shaking dash magic scroll!")
                         get_item(42)
                     else:
                         print("You don't have enough EXP!")
-                elif choice == "5" and "5" in shop:
+                elif choice == "5":
                     if exp >= map.lvl**2*5:
                         exp -= map.lvl**2*5
                         print("You bought the health potion!")
                         get_item(11)
+                    else:
+                        print("You don't have enough EXP!")
+                elif choice == "7":
+                    if exp >= map.lvl**2*5:
+                        exp -= map.lvl**2*5
+                        print("You bought the flaming aura!")
+                        get_item(58)
+                    else:
+                        print("You don't have enough EXP!")
+                elif choice == "8":
+                    if exp >= map.lvl**2*5:
+                        exp -= map.lvl**2*5
+                        print("You bought the god's eye of protection!")
+                        get_item(57)
                     else:
                         print("You don't have enough EXP!")
             elif map.id[n] != "□" and map.id[n] != "x":
@@ -587,6 +607,18 @@ def player_hurt(damage):
         print("GAME OVER")
         show_board()
         exit()
+
+def burn():
+    global action_taken
+    k = map.id.index("x")
+    for n in range(len(map.id)):
+        if abs(map.x[n]-map.x[k]) + abs(map.y[n]-map.y[k]) <= 1:
+            if map.id[n] in ["S", "E", "P"]:
+                action_taken = True
+                print(f"You burn and kill the {map.id[n]}!")
+                monster_index = next((m for m in range(len(map.MplaceID)) if map.MplaceID[m] == n), None)
+                if monster_index is not None:
+                    monster_defeat(monster_index)
 
 gen.start()
 
@@ -793,20 +825,15 @@ while True:
         print ("i - see your inventory and statts.")
         print ("m - see monsters you can fight.")
         print ("P - end the game.")
-        if extra_slot == "health potion":
-            print ("r - restore hp to max.")
-        if weapon == "swift dagger":
-            print ("q - swift attack.")
-        if extra_slot[-12:-1] == "magic scroll":
-            print ("e - cast spell.")
-        if Pclass == "roque":
-            print ("f - dash")
-        if Pclass == "adventurer":
-            print ("f - switch extra slots")
-        if Pclass == "necromancer":
-            print ("f - suck life from almost dead creatures")
-        if Pclass == "pyromancer":
-            print ("f - burn stationary enemies around you")
+        if extra_slot == "health potion": print ("r - restore hp to max.")
+        if extra_slot == "key": print ("x - open secret")
+        if extra_slot == "flaming aura": print ("c - burn stationary enemies around you")
+        if weapon == "swift dagger": print ("q - swift attack.")
+        if extra_slot[-12:-1] == "magic scroll": print ("e - cast spell.")
+        if Pclass == "roque": print ("f - dash")
+        if Pclass in ["adventurer", "mimic"]: print ("f - switch extra slots")
+        if Pclass == "necromancer": print ("f - suck life from almost dead creatures")
+        if Pclass == "pyromancer": print ("f - burn stationary enemies around you")
         print ("1 - scoreboard")
         print ("P - end the game.")
         print ("h - see this help message again.")
@@ -1099,15 +1126,7 @@ while True:
                     hp = max_hp
                 print(f"You sucked all life from the creature and restored {map.lvl} HP!")
         elif Pclass == "pyromancer":
-            k = map.id.index("x")
-            for n in range(len(map.id)):
-                if abs(map.x[n]-map.x[k]) + abs(map.y[n]-map.y[k]) <= 1:
-                    if map.id[n] in ["S", "E", "P"]:
-                        action_taken = True
-                        print(f"You burn and kill the {map.id[n]}!")
-                        monster_index = next((m for m in range(len(map.MplaceID)) if map.MplaceID[m] == n), None)
-                        if monster_index is not None:
-                            monster_defeat(monster_index)
+            burn()
     elif action == "1":
         with open("scoreboard.txt", "r", encoding="utf-8") as f:
             lines = f.readlines()
@@ -1115,6 +1134,31 @@ while True:
             for line in lines:
                 parts = line.strip().split(",")
                 print(f"{parts[1]}: {parts[0]} points")
+    elif action == "x":
+        if extra_slot == "key":
+            k = map.id.index
+            action_taken = True
+            if map.genID(k) == 6:
+                gen.miniboss()
+                extra_slot == "None"
+            if map.genID(k) == 7:
+                get_item(58)
+                print("The flaming aura is added to the shop. If you coplete this run, it wil be forever.")
+                shop.append("7")
+                extra_slot == "None"
+            if map.genID(k) == 8:
+                get_item(57)
+                print("The god's eye of protection is added to the shop. If you coplete this run, it wil be forever.")
+                shop.append("8")
+                extra_slot == "None"
+    elif action == "c":
+        if extra_slot == "flaming aura":
+            if Pclass == "pyromancer":
+                burn()
+                print("Because you are a pyromancer with flaming aura, your get for the whole run an extra +2 on your attacks.")
+                class_attack = 3
+            else:
+                burn()
     if action_taken:
         points -= 1
         k = map.id.index("x")

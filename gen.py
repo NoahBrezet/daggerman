@@ -23,7 +23,7 @@ def start():
     create_square(0, 0, "x", 0)
     create_square(1, 0, "□", 0)
     create_square(-1, 0, "□", 0)
-    create_square(0, 1, "C", 0)
+    create_square(0, 1, "C", 7)
     create_square(2, 0, "□", 4)
     create_square(-2, 0, "□", 1)
 
@@ -298,7 +298,7 @@ def longcave(xc, yc, M1, M2, gen):
         create_square(xc-1, yc+1, "□", 0)
         create_square(xc-2, yc-1, "□", 5)
         create_square(xc-2, yc+1, "□", 0)
-        create_square(xc-2, yc-2, "C", 0)
+        create_square(xc-2, yc-2, "C", 6)
         create_square(xc2, yc, M1, 0)
         create_mon(M1)
         create_square(xc2, yc-1, M2, 0)
@@ -505,7 +505,7 @@ def wormboss(xc, yc, M, gen):
         create_square(xc, yc, "□", 5)
         create_square(xc, yc+1, "□", 0)
         create_square(xc+1, yc, "□", 0)
-        create_square(xc+1, yc+1, "□", 0)
+        create_square(xc+1, yc+1, "□", 8)
         create_square(xc+2, yc, "□", 0)
         create_square(xc-1, yc, M, 0)
         create_mon(M)
@@ -578,6 +578,9 @@ def shop(xc, yc):
     create_square(xc-1, yc, "□", 0)
     create_square(xc+2, yc, "□", 4)
     create_square(xc-2, yc, "□", 1)
+
+def miniboss():
+    a = 0
 
 def gen(gen):
     map.genID[map.id.index("x")] = 0
