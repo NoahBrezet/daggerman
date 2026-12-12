@@ -247,7 +247,7 @@ def longcave(xc, yc, M1, M2, gen):
             able = True
             Lx.append(xc2/5)
             Ly.append(yc/5)
-    if gen == 2:
+    elif gen == 2:
         yc2 = yc-5
         if (xc/5, yc2/5) in zip(Lx, Ly):
             able = False
@@ -255,7 +255,7 @@ def longcave(xc, yc, M1, M2, gen):
             able = True
             Lx.append(xc/5)
             Ly.append(yc2/5)
-    if gen == 3:
+    elif gen == 3:
         yc2 = yc+5
         if (xc/5, yc2/5) in zip(Lx, Ly):
             able = False
@@ -266,7 +266,7 @@ def longcave(xc, yc, M1, M2, gen):
             save = yc
             yc = yc2
             yc2 = save
-    if gen == 4:
+    elif gen == 4:
         xc2 = xc+5
         if (xc2/5, yc/5) in zip(Lx, Ly):
             able = False
@@ -357,7 +357,7 @@ def bosscave(xc, yc, MBoss, M, gen):
             Ly.append(yc2/5)
             Lx.append(xc2/5)
             Ly.append(yc2/5)
-    if gen == 3 or gen == 4:
+    elif gen == 3 or gen == 4:
         xc = xc+5
         yc = yc+5
         xc2 = xc-5
@@ -450,7 +450,7 @@ def wormboss(xc, yc, M, gen):
             Ly.append(yc2/5)
         else:
             able = False
-    if gen == 2:
+    elif gen == 2:
         xc2 = xc+5
         yc2 = yc-5
         if (xc2/5, yc/5) not in zip(Lx, Ly) and (xc2/5, yc2/5) not in zip(Lx, Ly) and (xc/5, yc2/5) not in zip(Lx, Ly):
@@ -466,7 +466,7 @@ def wormboss(xc, yc, M, gen):
             xc = save
         else:
             able = False
-    if gen == 3:
+    elif gen == 3:
         xc2 = xc-5
         yc2 = yc+5
         if (xc2/5, yc/5) not in zip(Lx, Ly) and (xc2/5, yc2/5) not in zip(Lx, Ly) and (xc/5, yc2/5) not in zip(Lx, Ly):
@@ -482,7 +482,7 @@ def wormboss(xc, yc, M, gen):
             yc = save
         else:
             able = False
-    if gen == 4:
+    elif gen == 4:
         xc2 = xc+5
         yc2 = yc+5
         if (xc2/5, yc/5) not in zip(Lx, Ly) and (xc2/5, yc2/5) not in zip(Lx, Ly) and (xc/5, yc2/5) not in zip(Lx, Ly):
@@ -580,8 +580,25 @@ def shop(xc, yc):
     create_square(xc-2, yc, "□", 1)
 
 def miniboss():
-    a = 0
-
+    map.beëlzebub_summoned == True
+    map.genID[map.id.index("x")] = 0
+    xnow = map.x[map.id.index("x")]
+    ynow = map.y[map.id.index("x")]
+    xc = xnow+2
+    yc = ynow-3
+    if (xc/5, yc/5) in zip(Lx, Ly):
+        return
+    create_square(xc, yc+1, "□", 0)
+    create_square(xc, yc-1, "□", 0)
+    create_square(xc, yc, "□", 5)
+    create_square(xc-1, yc-1, "□", 0)
+    create_square(xc+1, yc+1, "□", 0)
+    create_square(xc+1, yc-1, "ɓ", 0)
+    create_monster(50+10*map.runscompleted, 18+2*map.runscompleted, 8, 80, "ɓ")
+    create_square(xc-1, yc+1, "□", 0)
+    create_square(xc-1, yc+2, "□", 0)
+    create_square(xc-2, yc+2, "□", 0)
+    
 def gen(gen):
     map.genID[map.id.index("x")] = 0
     xnow = map.x[map.id.index("x")]
@@ -623,28 +640,13 @@ def gen(gen):
             place, newid = res
             if newid == "□":
                 if map.lvl <= 6:
-                    map.Mhp.append(2+map.runscompleted)
-                    map.Mdamage.append(6)
-                    map.Mdefense.append(map.lvl)
-                    map.Mexp.append(1)
-                    map.Mid.append("S")
-                    map.MplaceID.append(place)
+                    create_monster(2+map.runscompleted,6, map.lvl, 1, "S", place)
                     map.id[place] = "S"
                 elif map.lvl == 7 or map.lvl == 8:
-                    map.Mhp.append(10+map.runscompleted*2)
-                    map.Mdamage.append(8)
-                    map.Mdefense.append(12)
-                    map.Mexp.append(20)
-                    map.Mid.append("E")
-                    map.MplaceID.append(place)
+                    create_monster(10+map.runscompleted*2, 8, 12, 20, "E", place)
                     map.id[place] = "E"
                 else:
-                    map.Mhp.append(10+map.runscompleted*4)
-                    map.Mdamage.append(12)
-                    map.Mdefense.append(15)
-                    map.Mexp.append(25)
-                    map.Mid.append("P")
-                    map.MplaceID.append(place)
+                    create_monster(10+map.runscompleted*4, 12, 15, 25, "P", place)
                     map.id[place] = "P"
         return
     if map.lvl == 1:

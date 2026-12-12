@@ -26,7 +26,7 @@ shop = []
 powerup = "0"
 Pclass = "None"  # Possible classes: adventurer, roque, wizard, warrior, necromancer, pyromancer
 points = 1000
-dagger_list = ["dagger", "swift dagger", "dash dagger", "fire dagger", "hell's dagger", "glass dagger", "dagger of mimic teeth", "dagger tongue"]
+dagger_list = ["dagger", "swift dagger", "dash dagger", "fire dagger", "hell's dagger", "glass dagger", "dagger of mimic teeth", "dagger tongue", "dagger of disease"]
 
 total_damage_taken = 0  
 total_chests_opened = 0
@@ -35,6 +35,7 @@ total_damage_done = 0
 wormHP = 50 + 10*map.runscompleted
 devil_turn = 0
 mimic_summoned = False
+fly_count = 0
 
 magic_missile_attack = False
 magic_missile_extra_damage = False
@@ -97,7 +98,16 @@ def move_object(dx,dy):
     target_idx = find_index_at(map.x[src_idx]+dx, map.y[src_idx]+dy)
     if target_idx is not None and board_dict.get((map.x[src_idx]+dx, map.y[src_idx]+dy), " ") == "□":
         moved = True
-        map.id[src_idx] = "□"
+        if map.Mid[m] == "ɓ" and fly_count < 3:
+            map.id[src_idx] = "V"
+            map.Mhp.append(8+2*map.runscompleted)
+            map.Mdamage.append(12)
+            map.Mdefense.append(1)
+            map.Mexp.append(15)
+            map.Mid.append("V")
+            map.MplaceID.append(src_idx) 
+        else:
+            map.id[src_idx] = "□"
         map.id[target_idx] = map.Mid[m]
         map.MplaceID[m] = target_idx
         return True
@@ -115,16 +125,34 @@ def monster_defeat(monsterID):
     exp_gain = map.Mexp[monsterID]
     points += 20
     print(f"You gain {exp_gain} EXP!")
-    if map.id[map.MplaceID[monsterID]] == "M":
-        if weapon == "dagger of mimic teeth" and map.runscompleted > 0:
-            print("You have done it with the dagger of mimic teeth.")
+    if map.id[map.MplaceID[monsterID]] == "ɓ":
+        print("The dagger of disease is added to the shop. If you coplete this run, it wil be forever.")
+        shop.append("6")
+        if weapon == "dagger of disease":
+            print("You have done it with the dagger of diseas!")
+            print("You have found the secret end of a run. You can now get the diseas power up.")
+            print("This power up would replace your otherone.")
+            print("With this powerup a monster that attacks you also takes 5 damage themselves.")
+            print("If you accept, press 'y'. If you don't, press 'n'.")
+            choice = get_single_key()
+            while choice not in ["y","n"]:
+                choice = get_single_key()
+                if choice == "y":
+                    Pclass = "mimic"
+                run_completed()
+                show_board()
+        else:
+            get_item(59)
+    elif map.id[map.MplaceID[monsterID]] == "M":
+        if weapon == "dagger of mimic teeth" and map.runscompleted > 0 and map.runscompleted < 3:
+            print("You have done it with the dagger of mimic teeth!")
             print("You have found the secret end of a run. You can now get the special mimic class")
             print("As a mimic you can switch between your extra slot and your mimic slot by pressing f.")
             print("You only get passive bonuses from your mimic slot")
             print("You would also get a dagger tongue and loose the ability to use or have another weapon.")
             print("However you can still use the dagger transmutation spell on the dagger tongue.")
             print("If you accept, press 'y'. If you don't, press 'n'.")
-            choice = ""
+            choice = get_single_key()
             while choice not in ["y","n"]:
                 choice = get_single_key()
             if choice == "y":
@@ -133,7 +161,7 @@ def monster_defeat(monsterID):
             show_board()
         else:
             get_item(56)
-    if map.lvl == 5 and map.id[map.MplaceID[monsterID]] == "Ŧ":
+    elif map.lvl == 5 and map.id[map.MplaceID[monsterID]] == "Ŧ":
         map.lvl = 6
         exp = 0
         print(f"You leveled up! You are now level 6!")
@@ -141,7 +169,7 @@ def monster_defeat(monsterID):
         hp = max_hp
         print(f"Your max HP increased to {max_hp}!")
         get_item(43)
-    if map.id[map.MplaceID[monsterID]] == "Ω":
+    elif map.id[map.MplaceID[monsterID]] == "Ω":
         print("You have defeated the Devil!")
         run_completed()
         show_board()
@@ -408,7 +436,10 @@ def attack(dx, dy):
                     elif treasure_roll <= 15:
                         get_item(51)
                     elif treasure_roll <= 20:
-                        get_item(39)
+                        if map.beëlzebub_summoned == False: 
+                            get_item(39)
+                        else:
+                            get_item(59)
                     elif treasure_roll <= 25:
                         if Pclass == "pyromancer":
                             get_item(48)
@@ -455,6 +486,7 @@ def attack(dx, dy):
                 if "3" in shop: print("3 - 150 exp - warriorssword (Damage 1d24)")
                 if "4" in shop: print("4 - 300 exp - shaking dash magic scroll (Allows you to move two times and weak monsters around you die)")
                 print(f"5 - {(map.lvl**2)*5} exp - health potion (Restores hp to max when used)")
+                if "6" in shop: print("6 - 350 exp - dagger of disease (Damage 1d30)")
                 if "7" in shop: print(f"7 - {(map.lvl**2)*5} exp - flaming aura (use c to kill stationary enemy)")
                 if "8" in shop: print("8 - 350 exp - god's eye of protection (Defense +7)")
                 print("9 - nothing")
@@ -505,6 +537,13 @@ def attack(dx, dy):
                         exp -= map.lvl**2*5
                         print("You bought the health potion!")
                         get_item(11)
+                    else:
+                        print("You don't have enough EXP!")
+                elif choice == "6":
+                    if exp >= 380:
+                        exp -= 380
+                        print("You bought the dagger of disease!")
+                        get_item(59)
                     else:
                         print("You don't have enough EXP!")
                 elif choice == "7":
@@ -846,7 +885,7 @@ while True:
     elif action == "m":
         print("level 1 monsters:")
         print(f"K - Kobold (HP: {4+map.runscompleted}, Damage: 1d2)") #exp 2
-        print(f"S - slime (HP: {2+map.runscompleted}, Damage: 1d3) can't move") #exp 1
+        print(f"S - Slime (HP: {2+map.runscompleted}, Damage: 1d3) can't move") #exp 1
         if map.lvl >= 2:
             print("level 2 monsters:")
             print(f"L - Lizardman (HP: {10+2*map.runscompleted}, Damage: 1d3, Defense: 1)") #exp 4
@@ -884,6 +923,9 @@ while True:
                                         print(f"D - Demon (HP: {30+5*map.runscompleted}, Damage: 1d20, Defense: 10)") #exp 55
                                         print(f"H - Hellhound (HP: {20+5*map.runscompleted}, Damage: 1d24, Defense: 8)") #exp 40
                                         print(f"P - Prickly demonic cactus (HP: {10+4*map.runscompleted}, Damage: 1d{8+2*map.runscompleted}, Defense: 15) can't move") #exp 20+2*runscompleted
+                                        if map.beëlzebub_summoned == True:
+                                            print(f"ɓ - Beëlzebub {50+10*map.runscompleted} , Damage: 1d{18+2*map.runscompleted}, Defense: 8)") #80
+                                            print(f"V - fly (HP: {8+2*map.runscompleted}, Damage 1d12, Defense: 1)") #15
                                         if map.lvl >= 10:
                                             print("level 10 monsters:")
                                             print(f"Ω - Devil (HP: {100+20*map.runscompleted}, Damage: 1d{26+2*map.runscompleted}, Defense: 15)") #exp 0
@@ -1138,19 +1180,20 @@ while True:
         if extra_slot == "key":
             k = map.id.index
             action_taken = True
-            if map.genID(k) == 6:
+            if map.genID(k) == 6 and map.lvl >= 9 and map.beëlzebub_summoned == False:
                 gen.miniboss()
-                extra_slot == "None"
+                if map.beëlzebub_summoned == True:
+                    extra_slot = "None"
             if map.genID(k) == 7:
                 get_item(58)
                 print("The flaming aura is added to the shop. If you coplete this run, it wil be forever.")
                 shop.append("7")
-                extra_slot == "None"
+                extra_slot = "None"
             if map.genID(k) == 8:
                 get_item(57)
                 print("The god's eye of protection is added to the shop. If you coplete this run, it wil be forever.")
                 shop.append("8")
-                extra_slot == "None"
+                extra_slot = "None"
     elif action == "c":
         if extra_slot == "flaming aura":
             if Pclass == "pyromancer":
@@ -1198,6 +1241,14 @@ while True:
                         continue
                     else:
                         print(f"The {map.Mid[m]} hurt itself on your thorn armor and took 3 damage!")
+                if powerup == "5":
+                    map.Mhp[m] -= 5
+                    if map.Mhp[m] <= 0:
+                        print(f"The {map.Mid[m]} hurt itself by your disease and died!")
+                        monster_defeat(m)
+                        continue
+                    else:
+                        print(f"The {map.Mid[m]} hurt itself by your disease and took 5 damage!")
                 monster_attack = roll(map.Mdamage[m]) - (armor_defense + extra_defense + adventurer_extra_defense)
                 if monster_attack <= 0:
                     print("The monster's attack did no damage!")
@@ -1230,7 +1281,7 @@ while True:
                                         if roll(4) == 1:
                                             print("You dodged the attack!")
                     else: 
-                        monster_attack = roll(6)
+                        monster_attack = roll(8)
                         print(f"The mimic deals {monster_attack} damage!")
                         player_hurt(monster_attack)
         if armor == "healer armor":

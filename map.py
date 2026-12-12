@@ -15,4 +15,6 @@ Mexp = []
 Mid = []
 MplaceID = []
 
+#interfile boss info
 wormplaceID = [-1, -1, -1]
+beëlzebub_summoned = False
