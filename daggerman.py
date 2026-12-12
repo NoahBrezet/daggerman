@@ -550,7 +550,7 @@ def wormmove(dx ,dy):
         map.wormplaceID[0] = target_idx
 
 def run_completed():
-    global line_num, mission_done
+    global line_num, mission_done, mission_choice
     print(f"Congratulations, {username}! You have completed the run!")
     with open("playerinfo.txt", "r", encoding="utf-8") as f:
         lines = f.readlines()
@@ -560,16 +560,10 @@ def run_completed():
         lines[line_num] = f"{username},{map.runscompleted+1},{Pclass}\n"
     elif map.runscompleted == 2:
         lines[line_num] = f"{username},{map.runscompleted+1},{Pclass},{powerup}\n"
-    elif map.runscompleted == 3:
-        lines[line_num] = f"{username},{map.runscompleted+1},{Pclass},{powerup},{mission_choice},{shop_choice}\n"
     else:
-        existing = list(mission_done)
-        shop_save = list(shop)
-        mc = globals().get("mission_choice")
-        if mc and mc not in existing:
-            existing.append(mc)
-        missions_str = ",".join(existing)
-        shop_str = ",".join(shop_save)
+        mission_done.append(mission_choice)
+        missions_str = ",".join(mission_done)
+        shop_str = ",".join(shop)
         lines[line_num] = f"{username},{map.runscompleted+1},{Pclass},{powerup},{missions_str},{shop_str}\n"
     with open("playerinfo.txt", "w", encoding="utf-8") as f:
         f.writelines(lines)
