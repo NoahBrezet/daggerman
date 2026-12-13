@@ -67,7 +67,9 @@ def create_mon(new_id):
         elif new_id == "Ω":
             create_monster(100+map.runscompleted*20, 30+2*map.runscompleted, 15, 0, "Ω")
 
-def create_monster(new_hp, new_damage, new_defense, new_exp, new_id, placeID = len(map.id)-1):
+def create_monster(new_hp, new_damage, new_defense, new_exp, new_id, placeID=None):
+    if placeID is None:
+        placeID = len(map.id)-1
     map.Mhp.append(new_hp)
     map.Mdamage.append(new_damage)
     map.Mdefense.append(new_defense)
