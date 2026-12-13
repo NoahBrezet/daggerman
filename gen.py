@@ -642,7 +642,7 @@ def gen(gen):
             place, newid = res
             if newid == "□":
                 if map.lvl <= 6:
-                    create_monster(2+map.runscompleted,6, map.lvl, 1, "S")
+                    create_monster(2+map.runscompleted,6, map.lvl, 1, "S", place)
                     map.id[place] = "S"
                 elif map.lvl == 7 or map.lvl == 8:
                     create_monster(10+map.runscompleted*2, 8, 12, 20, "E", place)
