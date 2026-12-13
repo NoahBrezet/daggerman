@@ -26,7 +26,7 @@ shop = []
 powerup = "0"
 Pclass = "None"  # Possible classes: adventurer, roque, wizard, warrior, necromancer, pyromancer
 points = 1000
-dagger_list = ["dagger", "swift dagger", "dash dagger", "fire dagger", "hell's dagger", "glass dagger", "dagger of mimic teeth", "dagger tongue", "dagger of disease"]
+dagger_list = ["dagger", "swift dagger", "dash dagger", "fire dagger", "king's dagger", "hell's dagger", "glass dagger", "dagger of mimic teeth", "dagger tongue", "dagger of disease"]
 
 total_damage_taken = 0  
 total_chests_opened = 0

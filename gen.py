@@ -67,13 +67,13 @@ def create_mon(new_id):
         elif new_id == "Ω":
             create_monster(100+map.runscompleted*20, 30+2*map.runscompleted, 15, 0, "Ω")
 
-def create_monster(new_hp, new_damage, new_defense, new_exp, new_id):
+def create_monster(new_hp, new_damage, new_defense, new_exp, new_id, placeID = len(map.id)-1):
     map.Mhp.append(new_hp)
     map.Mdamage.append(new_damage)
     map.Mdefense.append(new_defense)
     map.Mexp.append(new_exp)
     map.Mid.append(new_id)
-    map.MplaceID.append(len(map.id)-1) 
+    map.MplaceID.append(placeID) 
 
 def emptyT(xc, yc):
     create_square(xc, yc, "□", 0)
@@ -640,7 +640,7 @@ def gen(gen):
             place, newid = res
             if newid == "□":
                 if map.lvl <= 6:
-                    create_monster(2+map.runscompleted,6, map.lvl, 1, "S", place)
+                    create_monster(2+map.runscompleted,6, map.lvl, 1, "S")
                     map.id[place] = "S"
                 elif map.lvl == 7 or map.lvl == 8:
                     create_monster(10+map.runscompleted*2, 8, 12, 20, "E", place)
