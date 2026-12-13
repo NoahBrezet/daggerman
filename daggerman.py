@@ -88,7 +88,7 @@ def move(dx, dy):
         map.id[k] = "□"
         map.id[target_idx] = "x"
         k = map.id.index("x")
-        if map.genID[k] in range(1,5):
+        if map.genID[k] in range(1,6):
             gen.gen(map.genID[k])
         action_taken = True
 
