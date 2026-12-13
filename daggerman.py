@@ -100,12 +100,7 @@ def move_object(dx,dy):
         moved = True
         if map.Mid[m] == "ɓ" and fly_count < 3:
             map.id[src_idx] = "V"
-            map.Mhp.append(8+2*map.runscompleted)
-            map.Mdamage.append(12)
-            map.Mdefense.append(1)
-            map.Mexp.append(15)
-            map.Mid.append("V")
-            map.MplaceID.append(src_idx) 
+            gen.create_monster(8+2*map.runscompleted, 12, 1, 15, "V", src_idx)
         else:
             map.id[src_idx] = "□"
         map.id[target_idx] = map.Mid[m]
@@ -415,12 +410,7 @@ def attack(dx, dy):
                         get_item(22)
                     elif treasure_roll <= 50:
                         if mimic_summoned == False:
-                            map.Mhp.append(35+7*map.runscompleted)
-                            map.Mdamage.append(25)
-                            map.Mdefense.append(10)
-                            map.Mexp.append(80)
-                            map.Mid.append("M")
-                            map.MplaceID.append(n)
+                            gen.create_monster(35+7*map.runscompleted, 25, 10, 80, "M", n)
                             map.id[n] = "M"
                             mimic_summoned == True
                         else:
